@@ -1,6 +1,6 @@
 ## step-flow简介
 
-[step-flow](https://www.npmjs.com/package/step-flow)是一个简单的业务流程控制库，借助她能够使用近似express中间件的语法方便的管理按步骤执行的业务流程。提供了流程控制、步骤跳转以及统一的错误处理。
+[step-flow](https://www.npmjs.com/package/step-flow)是一个简单的业务流程控制库，借助她能够使用近似express中间件的语法方便地管理按步骤执行的业务流程。提供了流程控制、步骤跳转以及统一的错误处理。
 
 ## step-flow是怎么诞生的
 
@@ -17,13 +17,13 @@
 
 当然，这只是一个简单的例子，类似这样的流程还有很多。
 
-当前比较流行的、能够方便管理这些流程的库有：step，async。这些库，各种自己的优缺点，这里不去一一点评。
+当前比较流行的、能够方便管理流程的库有：[step](https://www.npmjs.com/package/step)，[async](https://www.npmjs.com/package/async)。这些库，各种自己的优缺点，这里不去一一点评。
 
-如果我们对express的中间件比较熟悉，不难发现，其实中间件就是一个比较好的流程控制模式。每个流程的处理函数，都会接收到三个参数`(req, res, next)`。`req`和`res`贯穿与整个应用的*请求-响应周期*，而`next()`则控制了中间件的执行。而这正式一个比较理想的流程控制模式，所以参考这种模式，`step-flow`诞生了。
+如果我们对express的中间件比较熟悉，不难发现，其实中间件就是一个比较好的流程控制模式。每个流程的处理函数，都会接收到三个参数`(req, res, next)`。`req`和`res`贯穿于整个应用的*请求-响应周期*，而`next()`则控制了中间件的执行。而这正是一个比较理想的流程控制模式，所以参考这种模式，`step-flow`诞生了。
 
 ## step-flow的特点
 
-step-flow的使用方法跟上面提到的express中间件非常类似：
+step-flow的使用方法跟express中间件非常类似：
 
 * 使用`use([step,]fn1[, fn2, ..., fnN])`添加流程处理函数
 * 流程处理函数按添加的顺序执行
@@ -35,6 +35,7 @@ step-flow的使用方法跟上面提到的express中间件非常类似：
 * 执行任何逻辑代码
 * 操作上下文对象
 * 调用下一个流程处理函数
+* 同步或者异步
 
 这些基本上与express中间件一致，除此之外，step-flow还添加了一些新的特性：
 
@@ -42,7 +43,9 @@ step-flow的使用方法跟上面提到的express中间件非常类似：
 * 调用`catch(fn[, fn1, ..., fnN])`添加错误处理函数
 * 调用`run([context, step])`来执行流程处理函数
 
-相信现在已经能满足绝大部分按步骤执行的业务流程控制了。下面介绍以下具体的使用方法。
+`step-flow`的API很简单，`StepFlow`实例就三个方法：`use()`/`catch()`/`run()`，在流程处理函数内部能使用的方法：`next()`/`nextTo()`。
+
+虽然很简单，但是应该已经能满足绝大部分按步骤执行的业务流程控制了。下面介绍以下具体的使用方法。
 
 ## 安装
 
@@ -60,7 +63,7 @@ yarn add step-flow
 
 ## 使用例子
 
-比如我们现在有一个需求：
+假设我们现在有这样的一个需求：
 
 * 读取本地的一个`.js`文件
 * 给文件末尾添加Source Map信息
@@ -82,7 +85,7 @@ flow
   .catch(onError);
 ```
 
-要开始执行流程，需要调用`run([context, step])`，调用时可以传入`context`上下文参数，每一个流程处理函数，可以修改这个上下文对象。
+然后，要开始执行流程，调用`run([context, step])`，调用时可以传入`context`上下文参数，每一个流程处理函数，可以修改这个上下文对象。
 
 ```js
 flow.run({});
@@ -132,13 +135,13 @@ function addSourceMap (ctx, next, nextTo, data) {
 }
 ```
 
-剩余的步骤，就不再一一列举。完整的代码：
+剩余的步骤，模式都一样，就不再一一列举。完整的代码：
 
 [https://gist.github.com/zdying/82dbf55d2fde9ec6dfdb877991859a46](https://gist.github.com/zdying/82dbf55d2fde9ec6dfdb877991859a46)
 
 
 ## 最后
 
-如果你有什么好的建议，欢迎一起交流。也欢迎star 😄
+如果你有什么好的建议，欢迎一起交流。也欢迎star 
 
 项目地址：[https://github.com/zdying/step-flow](https://github.com/zdying/step-flow)
