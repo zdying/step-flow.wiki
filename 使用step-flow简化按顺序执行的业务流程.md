@@ -88,7 +88,54 @@ flow
 flow.run({});
 ```
 
-一般，我们可以把处理的数据放到上下文对象上面，也可以把处理过后的参数通过data传递到下一个函数。
+接下来，开始编写每一个步骤对应的处理函数。这些函数在执行时，都会接收到参数`(ctx, next, nextTo, data)`：
+
+* **ctx** _\<Any\>_: 上下文对象，调用`run([context, step])`时传入的第一个参数，可以操作这个对象存储、修改数据。
+* **next** _\<Function\>_: 调用下一个方法。
+* **nextTo** _\<Function\>_: 跳转到其他的步骤。
+* **data** _\<Any\>_: 任意数据。
+
+一般，我们可以把处理的数据放到上下文对象上，也可以把处理过后的参数通过data传递到下一个函数。
+
+先看看文件读取的处理函数`readFile`，这个功能很简单，使用`fs.readFile()`读取文件内容，然后把文件内容放到上下文，再调用`next()`。
+
+```js
+function readFile (ctx, next) {
+  let {filePath} = ctx;
+
+  fs.readFile(filePath, 'utf-8', function (err, data) {
+    if (err) {
+      next(err);
+    } else {
+      ctx.fileContent = data;
+      next();
+    }
+  });
+}
+```
+
+**注意**：这里也可以直接使用`next()`把文件内容传递到下一个处理函数，代码如下。
+
+```js
+function readFile (ctx, next) {
+  let {filePath} = ctx;
+  fs.readFile(filePath, 'utf-8', next);
+}
+```
+
+第一步完成之后，接下来处理文件内容--添加Source Map信息，这个也比较简单，直接在文件内容后面添加字符串。
+
+```js
+function addSourceMap (ctx, next, nextTo, data) {
+  ctx.fileContent += '\n// # sourceMappingURL=/test.js.map\n';
+  next();
+}
+```
+
+剩余的步骤，就不再一一列举。完整的代码：
+
+<script src="https://gist.github.com/zdying/82dbf55d2fde9ec6dfdb877991859a46.js"></script>
+
 
 
 
