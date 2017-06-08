@@ -1,3 +1,7 @@
+## step-flow简介
+
+step-flow是一个简单的业务流程控制库，借助她能够使用近似express中间件的语法方便的管理按步骤执行的业务流程。提供了流程控制、步骤跳转以及统一的错误处理。
+
 ## step-flow是怎么诞生的
 
 在写项目的过程中，经常会遇到一些业务流程是按步骤的，比如要实现一个简单的hosts代理，当代理服务器接收到一个请求之后，需要经过以下步骤：
@@ -22,6 +26,7 @@
 step-flow的使用方法跟上面提到的express中间件非常类似：
 
 * 使用`use([step,]fn1[, fn2, ..., fnN])`添加流程处理函数
+* 流程处理函数按添加的顺序执行
 * 在流程处理函数中，调用`next([error, data])`执行下一个流程处理函数。如果传递error，则不再执行后续的函数，转而执行错误处理函数。
 * 流程处理函数会接收到一个贯穿于整个流程的上下文对象
 
@@ -33,7 +38,59 @@ step-flow的使用方法跟上面提到的express中间件非常类似：
 
 这些基本上与express中间件一致，除此之外，step-flow还添加了一些新的特性：
 
-* 在流程处理函数中，使用`nextTo(step[, data])`跳转到任意一个存在的步骤
+* 在流程处理函数中，可以调用`nextTo(step[, data])`跳转到任意一个存在的步骤
 * 调用`catch(fn[, fn1, ..., fnN])`添加错误处理函数
 * 调用`run([context, step])`来执行流程处理函数
+
+相信现在已经能满足绝大部分按步骤执行的业务流程控制了。下面介绍以下具体的使用方法。
+
+## 安装
+
+step-flow已经发布到npm，可以直接使用npm安装：
+
+```bash
+npm install step-flow --save
+```
+
+也可以使用yarn：
+
+```bash
+yarn add step-flow
+```
+
+## 使用例子
+
+比如我们现在有一个需求：
+
+* 读取本地的一个`.js`文件
+* 给文件末尾添加Source Map信息
+* 获取文件内容的MD5值
+* 将修改后的内容写入到磁盘，文件名中加入MD5值
+* 如果任何一步出错，终止流程并打印错误信息
+
+要实现这个需求，我们需要先创建一个`StepFlow`的实例，并然后添加各个步骤的处理函数。
+
+```js
+const StepFlow = require('step-flow');
+const flow = new StepFlow();
+
+flow
+  .use('read-file', readFile)
+  .use('add-source-map', addSourceMap)
+  .use('get-md5', getMD5)
+  .use('write-file', writeFile)
+  .catch(onError);
+```
+
+要开始执行流程，需要调用`run([context, step])`，调用时可以传入`context`上下文参数，每一个流程处理函数，可以修改这个上下文对象。
+
+```js
+flow.run({});
+```
+
+一般，我们可以把处理的数据放到上下文对象上面，也可以把处理过后的参数通过data传递到下一个函数。
+
+
+
+
 ...
