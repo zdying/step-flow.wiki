@@ -1,6 +1,6 @@
 ## step-flow简介
 
-step-flow是一个简单的业务流程控制库，借助她能够使用近似express中间件的语法方便的管理按步骤执行的业务流程。提供了流程控制、步骤跳转以及统一的错误处理。
+[step-flow](https://www.npmjs.com/package/step-flow)是一个简单的业务流程控制库，借助她能够使用近似express中间件的语法方便的管理按步骤执行的业务流程。提供了流程控制、步骤跳转以及统一的错误处理。
 
 ## step-flow是怎么诞生的
 
@@ -134,10 +134,11 @@ function addSourceMap (ctx, next, nextTo, data) {
 
 剩余的步骤，就不再一一列举。完整的代码：
 
-<script src="https://gist.github.com/zdying/82dbf55d2fde9ec6dfdb877991859a46.js"></script>
+[https://gist.github.com/zdying/82dbf55d2fde9ec6dfdb877991859a46](https://gist.github.com/zdying/82dbf55d2fde9ec6dfdb877991859a46)
 
 
+## 最后
 
+如果你有什么好的建议，欢迎一起交流。也欢迎star 😄
 
-
-...
+项目地址：[https://github.com/zdying/step-flow](https://github.com/zdying/step-flow)
